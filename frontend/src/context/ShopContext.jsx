@@ -39,29 +39,36 @@ const ShopContextProvider = (props) => {
   };
 
   /* ================= ADD TO CART ================= */
-  const addToCart = async (itemId, size) => {
-    if (!size) {
-      toast.error("Select Product Size!");
-      return;
-    }
+  
+   const addToCart = async (itemId, size) => {
+  if (!size) {
+    toast.error("Select Product Size!");
+    return;
+  }
 
-    const cartData = structuredClone(cartItems);
-    cartData[itemId] ??= {};
-    cartData[itemId][size] = (cartData[itemId][size] || 0) + 1;
-    setCartItems(cartData);
+  const cartData = structuredClone(cartItems);
+  cartData[itemId] ??= {};
+  cartData[itemId][size] = (cartData[itemId][size] || 0) + 1;
+  setCartItems(cartData);
 
-    if (!token) return;
+  // ✅ SHOW SUCCESS POPUP
+  toast.success("Product added to cart ✅", {
+    position: "top-right",
+    autoClose: 2000,
+  });
 
-    try {
-      await axios.post(
-        backendUrl + "/api/cart/add",
-        { itemId, size },
-        { headers: getAuthHeader() }
-      );
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Cart update failed");
-    }
-  };
+  if (!token) return;
+
+  try {
+    await axios.post(
+      backendUrl + "/api/cart/add",
+      { itemId, size },
+      { headers: getAuthHeader() }
+    );
+  } catch (error) {
+    toast.error(error.response?.data?.message || "Cart update failed");
+  }
+};
 
   /* ================= UPDATE QUANTITY ================= */
   const updateQuantity = async (itemId, size, quantity) => {
