@@ -1,7 +1,13 @@
 import multer from "multer";
+import fs from "fs";
+import path from "path";
 
-// IMPORTANT: Use Vercel writable directory
-const uploadDir = "/tmp";
+const uploadDir = path.join(process.cwd(), "tmp");
+
+// create folder if not exists
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
