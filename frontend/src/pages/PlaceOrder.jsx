@@ -175,14 +175,103 @@ const PlaceOrder = () => {
       >
         {/* LEFT SIDE */}
         <div className="flex flex-col gap-4 w-full sm:max-w-[480px]">
-          <div className="text-xl sm:text-2xl my-3">
-            <Title text1={"DELIVERY"} text2={"INFORMATION"} />
-          </div>
+  <div className="text-xl sm:text-2xl my-3">
+    <Title text1={"DELIVERY"} text2={"INFORMATION"} />
+  </div>
 
-          {/* Your Inputs (unchanged) */}
-          {/* Keep the rest of your form exactly as before */}
+  <div className="flex gap-3">
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="firstName"
+      value={formData.firstName}
+      placeholder="First Name"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="lastName"
+      value={formData.lastName}
+      placeholder="Last Name"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+  </div>
 
-        </div>
+  <input
+    required
+    type="email"
+    onChange={onChangeHandler}
+    name="email"
+    value={formData.email}
+    placeholder="Enter Email"
+    className="border border-gray-300 py-1.5 px-3.5 w-full"
+  />
+
+  <input
+    required
+    type="text"
+    onChange={onChangeHandler}
+    name="street"
+    value={formData.street}
+    placeholder="Street"
+    className="border border-gray-300 py-1.5 px-3.5 w-full"
+  />
+
+  <div className="flex gap-3">
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="city"
+      value={formData.city}
+      placeholder="City"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="state"
+      value={formData.state}
+      placeholder="State"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+  </div>
+
+  <div className="flex gap-3">
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="zipcode"
+      value={formData.zipcode}
+      placeholder="Zip Code"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+    <input
+      required
+      type="text"
+      onChange={onChangeHandler}
+      name="country"
+      value={formData.country}
+      placeholder="Country"
+      className="border border-gray-300 py-1.5 px-3.5 w-full"
+    />
+  </div>
+
+  <input
+    required
+    type="number"
+    onChange={onChangeHandler}
+    name="phone"
+    value={formData.phone}
+    placeholder="Phone"
+    className="border border-gray-300 py-1.5 px-3.5 w-full"
+  />
+</div>
 
         {/* RIGHT SIDE */}
         <div className="mt-8">
