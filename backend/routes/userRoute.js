@@ -1,10 +1,20 @@
 import express from 'express';
-import { loginUser,registerUser,adminLogin } from '../controllers/userController.js';
+import {
+  loginUser,
+  registerUser,
+  adminLogin,
+  getUserProfile
+} from '../controllers/userController.js';
 
-const userRouter=express.Router();
+import authMiddleware from '../middleware/auth.js';
 
-userRouter.post('/register', registerUser)
-userRouter.post('/login', loginUser)
-userRouter.post('/admin', adminLogin)
+const userRouter = express.Router();
 
-export default userRouter
+userRouter.post('/register', registerUser);
+userRouter.post('/login', loginUser);
+userRouter.post('/admin', adminLogin);
+
+// ✅ ADD THIS
+userRouter.get('/profile', authMiddleware, getUserProfile);
+
+export default userRouter;

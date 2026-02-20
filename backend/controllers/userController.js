@@ -28,6 +28,9 @@ const loginUser=async(req,res)=>{
          console.log(error);
         res.json({success:false,message:error.message})
      }
+
+
+
 }
 
 
@@ -88,5 +91,20 @@ const adminLogin=async (req,res) => {
         res.json({success:false,message:error.message})
     }
 }
+// ================= GET USER PROFILE =================
+const getUserProfile = async (req, res) => {
+  try {
+    res.json({
+      success: true,
+      user: req.user, // already fetched in middleware
+    });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
-export {loginUser,registerUser,adminLogin}
+export {loginUser,registerUser,adminLogin,getUserProfile}

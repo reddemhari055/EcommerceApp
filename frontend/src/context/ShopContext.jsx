@@ -24,6 +24,20 @@ const ShopContextProvider = (props) => {
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
 
+  /* ================= LOGIN HELPER ================= */
+  const saveToken = (newToken) => {
+    localStorage.setItem("token", newToken);
+    setToken(newToken);
+  };
+
+  /* ================= LOGOUT ================= */
+  const logout = () => {
+    localStorage.removeItem("token");
+    setToken("");
+    setCartItems({});
+    navigate("/login");
+  };
+
   /* ================= ADD TO CART ================= */
   const addToCart = async (itemId, size) => {
     if (!size) {
@@ -31,7 +45,6 @@ const ShopContextProvider = (props) => {
       return;
     }
 
-    // optimistic UI update
     const cartData = structuredClone(cartItems);
     cartData[itemId] ??= {};
     cartData[itemId][size] = (cartData[itemId][size] || 0) + 1;
@@ -43,22 +56,11 @@ const ShopContextProvider = (props) => {
       await axios.post(
         backendUrl + "/api/cart/add",
         { itemId, size },
-        { headers: getAuthHeader() },
+        { headers: getAuthHeader() }
       );
     } catch (error) {
       toast.error(error.response?.data?.message || "Cart update failed");
     }
-  };
-
-  /* ================= CART COUNT ================= */
-  const getCartCount = () => {
-    let total = 0;
-    for (const items in cartItems) {
-      for (const size in cartItems[items]) {
-        total += cartItems[items][size];
-      }
-    }
-    return total;
   };
 
   /* ================= UPDATE QUANTITY ================= */
@@ -73,28 +75,45 @@ const ShopContextProvider = (props) => {
       await axios.post(
         backendUrl + "/api/cart/update",
         { itemId, size, quantity },
-        { headers: getAuthHeader() },
+        { headers: getAuthHeader() }
       );
     } catch (error) {
       toast.error(error.response?.data?.message || "Update failed");
     }
   };
 
-  /* ================= CART AMOUNT ================= */
+  /* ================= CART COUNT ================= */
+  const getCartCount = () => {
+    let total = 0;
+    for (const items in cartItems) {
+      for (const size in cartItems[items]) {
+        total += cartItems[items][size];
+      }
+    }
+    return total;
+  };
+
+  /* ================= CART AMOUNT (OPTIMIZED) ================= */
   const getCartAmount = () => {
     let total = 0;
+
+    const productMap = Object.fromEntries(
+      products.map((p) => [p._id, p])
+    );
+
     for (const id in cartItems) {
-      const product = products.find((p) => p._id === id);
+      const product = productMap[id];
       if (!product) continue;
 
       for (const size in cartItems[id]) {
         total += product.price * cartItems[id][size];
       }
     }
+
     return total;
   };
 
-  /* ================= PRODUCTS ================= */
+  /* ================= FETCH PRODUCTS ================= */
   const getProductData = async () => {
     try {
       const res = await axios.get(`${backendUrl}/api/product/list`);
@@ -106,13 +125,13 @@ const ShopContextProvider = (props) => {
     }
   };
 
-  /* ================= USER CART ================= */
+  /* ================= FETCH USER CART ================= */
   const getUserCart = async () => {
     try {
       const res = await axios.post(
         backendUrl + "/api/cart/get",
         {},
-        { headers: getAuthHeader() },
+        { headers: getAuthHeader() }
       );
 
       if (res.data.success) {
@@ -125,30 +144,37 @@ const ShopContextProvider = (props) => {
     }
   };
 
-  /* ================= USER PROFILE ================= */
+  /* ================= FETCH USER PROFILE ================= */
   const getUserProfile = async () => {
     try {
       if (!token) return null;
 
-      const res = await axios.get(backendUrl + "/api/user/profile", {
-        headers: getAuthHeader(),
-      });
+      const res = await axios.get(
+        backendUrl + "/api/user/profile",
+        { headers: getAuthHeader() }
+      );
 
       return res.data.success ? res.data.user : null;
+
     } catch (error) {
       console.error("Profile fetch error", error);
+
+      if (error.response?.status === 401) {
+        logout();
+      }
+
       return null;
     }
   };
 
   /* ================= EFFECTS ================= */
 
-  // 1️⃣ load public data
+  // Load products once
   useEffect(() => {
     getProductData();
   }, []);
 
-  // 2️⃣ restore token on refresh
+  // Restore token on refresh
   useEffect(() => {
     const savedToken = localStorage.getItem("token");
     if (savedToken) {
@@ -156,7 +182,7 @@ const ShopContextProvider = (props) => {
     }
   }, []);
 
-  // 3️⃣ fetch cart AFTER token is set
+  // Fetch cart after token loads
   useEffect(() => {
     if (token) {
       getUserCart();
@@ -166,7 +192,7 @@ const ShopContextProvider = (props) => {
     }
   }, [token]);
 
-  /* ================= CONTEXT ================= */
+  /* ================= CONTEXT PROVIDER ================= */
   return (
     <ShopContext.Provider
       value={{
@@ -178,16 +204,16 @@ const ShopContextProvider = (props) => {
         setSearch,
         setShowSearch,
         cartItems,
-        addToCart,
         setCartItems,
-        getCartCount,
+        addToCart,
         updateQuantity,
+        getCartCount,
         getCartAmount,
         navigate,
         backendUrl,
         token,
-        setToken,
-        setCartItems,
+        setToken: saveToken,
+        logout,
         getProductData,
         getUserProfile,
         getAuthHeader,
